@@ -11,51 +11,6 @@ use Illuminate\Support\Facades\Http;
 
 class SisAutController extends Controller
 {
-    public function signup(Request $request): RedirectResponse
-    {
-        $dados = $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:254'],
-            'senha' => ['required', 'string', 'min:6', 'same:confirmarSenha'],
-            'confirmarSenha' => ['required', 'string'],
-        ], [
-            'nome.required' => 'Informe seu nome completo.',
-            'email.required' => 'Informe seu e-mail.',
-            'email.email' => 'Informe um e-mail válido.',
-            'senha.required' => 'Informe uma senha.',
-            'senha.min' => 'A senha deve ter pelo menos 6 caracteres.',
-            'senha.same' => 'A confirmação deve ser igual à senha.',
-            'confirmarSenha.required' => 'Confirme a senha.',
-        ]);
-        $dadosVisiveis = $request->only(['nome', 'email']);
-
-        if (strlen($dados['senha']) > 72) {
-            return back()->withInput($dadosVisiveis)->withErrors(['senha' => 'A senha deve ter até 72 bytes.']);
-        }
-
-        try {
-            // Laravel envia o cadastro ao SistAut.
-            $resposta = Http::sistaut('POST', '/usuarios/signup', $dados,
-                $request->attributes->get(AutenticarSisAut::TOKEN_AUTENTICADO));
-        } catch (ConnectionException) {
-            return back()->withInput($dadosVisiveis)
-                ->withErrors(['cadastro' => 'Servidor de autenticação indisponível. Tente novamente.']);
-        }
-
-        if ($resposta->created() && $resposta->json('num_erro') === 0
-            && is_string($resposta->json('res.idusuario'))) {
-            return redirect()->route('conta')->with('sucesso', 'Cadastro realizado.');
-        }
-
-        $mensagem = $resposta->json('msg_erro');
-        if (in_array($resposta->status(), [400, 409], true) && is_string($mensagem) && $mensagem !== '') {
-            return back()->withInput($dadosVisiveis)->withErrors(['cadastro' => $mensagem]);
-        }
-
-        return back()->withInput($dadosVisiveis)
-            ->withErrors(['cadastro' => 'Não foi possível confirmar o cadastro. Tente novamente.']);
-    }
-
     public function signin(Request $request): JsonResponse
     {
         $dados = $request->isJson() ? json_decode($request->getContent(), true) : null;
@@ -90,47 +45,10 @@ class SisAutController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $token = $request->session()->get(AutenticarSisAut::TOKEN_SESSAO);
-        $revogacao = is_string($token) && $token !== '' ? $this->revogar($token) : null;
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $retorno = redirect()->route('login')->with('sucesso', 'Sessão encerrada.');
-        if ($revogacao !== null && $revogacao->getStatusCode() !== 200) {
-            $retorno->withErrors(['logout' => 'Não foi possível confirmar a revogação do token.']);
-        }
-
-        return $retorno;
-    }
-
-    public function logoutApi(Request $request): JsonResponse
-    {
-        $token = $request->bearerToken();
-
-        return $token ? $this->revogar($token) : $this->erro('Token inválido.', 401);
-    }
-
-    private function revogar(string $token): JsonResponse
-    {
-        try {
-            $resposta = Http::sistaut('POST', '/usuarios/logout', token: $token);
-        } catch (ConnectionException) {
-            return $this->erro('Não foi possível confirmar a revogação do token. SistAUT indisponível.', 503);
-        }
-
-        if ($resposta->ok() && $resposta->json('num_erro') === 0
-            && $resposta->json('msg') === 'Sessão encerrada.') {
-            return response()->json($resposta->json());
-        }
-
-        if ($resposta->unauthorized()) {
-            $motivo = $resposta->json('msg_erro');
-
-            return $this->erro(in_array($motivo, ['Token inválido.', 'Token expirado.', 'Token revogado.'], true)
-                ? $motivo : 'Token inválido.', 401);
-        }
-
-        return $this->erro('Não foi possível confirmar a revogação do token.', 502);
+        return redirect()->route('login')->with('sucesso', 'Sessão encerrada.');
     }
 
     private function autenticar(mixed $email, mixed $senha): JsonResponse

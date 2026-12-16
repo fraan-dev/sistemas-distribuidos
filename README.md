@@ -13,7 +13,7 @@
 
 Este repositório reúne os trabalhos das duas unidades da disciplina de Sistemas Distribuídos. Na primeira unidade, escolhemos o **Laravel** e desenvolvemos o **LabsReserva** para demonstrar como organizar reservas de laboratórios de informática. Na segunda, usamos o mesmo sistema para estudar a comunicação entre o Laravel e o **SistAUT**, servidor de autenticação desenvolvido com Node.js e Express.
 
-> **Estado da integração** — O SistAUT passou pelos testes HTTP locais de autenticação, disponibilidade e Swagger. A comunicação de ponta a ponta pelo Laravel e o acesso por outra máquina ainda precisam ser validados.
+> **Demonstração local** — O fluxo de login e disponibilidade foi validado nos dois servidores. A validação por outra máquina continua pendente. Use apenas dados fictícios.
 
 ## Unidade 1 — Apresentação do Laravel
 
@@ -58,7 +58,7 @@ A segunda avaliação usa o framework escolhido na primeira unidade. O novo serv
 
 ### Exemplo de disponibilidade
 
-Corpo previsto para `POST /laboratorios/1/disponibilidade` no Express
+Corpo enviado com o mesmo Bearer Token para `POST /laboratorios/1/disponibilidade` no Express
 
 ```json
 {
@@ -93,7 +93,7 @@ Para consultar as reservas reais, o grupo acessa a API do Laravel. O Express cal
 | `GET /api/laboratorios` | Consultar os identificadores dos laboratórios |
 | `GET /api/laboratorios/{id}/disponibilidade` | Enviar `data`, `hora_inicio` e `hora_fim` com o JWT |
 
-Com os dois servidores ativos, abra o Swagger do Laravel em `http://127.0.0.1:8000/api-docs` ou o do SistAUT em `http://localhost:3000/api-docs/`. O Laravel busca o CSS e o JavaScript do Swagger pelo HTTP do SistAUT. Acompanhe método, rota e resultado nos dois terminais. Na rede da turma, use o endereço IP do servidor Laravel e dados fictícios. Evite exibir credenciais, hashes ou tokens nos terminais.
+Abra o [Swagger do Laravel](http://127.0.0.1:8000/api-docs) ou importe [a especificação OpenAPI](labs-reserva/public/openapi.json) no Postman. O Laravel serve os recursos do Swagger localmente. Veja o [teste em rede](labs-reserva/docs/fluxo-de-testes.md) e o [roteiro de apresentação](labs-reserva/docs/guia-apresentacao.md).
 
 ---
 
@@ -106,7 +106,7 @@ Com os dois servidores ativos, abra o Swagger do Laravel em `http://127.0.0.1:80
 
 ## Preparação local no Windows
 
-Use dois terminais PowerShell abertos na raiz do repositório. Os comandos abaixo preparam instalações novas. O banco local, as contas e os segredos de autenticação ficam fora do Git.
+Use dois terminais PowerShell abertos na raiz do repositório. Os comandos abaixo preparam instalações novas. O banco local e os segredos de autenticação ficam fora do Git.
 
 ### Laravel
 
@@ -140,14 +140,10 @@ if (-not (Test-Path .env)) {
 npm.cmd start
 ```
 
-### Primeira conta em uma instalação nova
+### Acesso para demonstração
 
-Se já houver contas em `sistaut/data/usuarios.json`, use uma conta existente. O cadastro em `POST /usuarios/signup` exige um JWT. Para iniciar uma base vazia, abra outro terminal em `sistaut` e execute uma única vez o comando abaixo. Ele gera uma senha aleatória para a conta fictícia local. Guarde a senha em privado e feche o terminal antes da apresentação.
+Use o e-mail fictício `aluno@example.invalid` e a senha didática `senha` do exemplo do professor. O SistAUT exige um e-mail preenchido, compara a senha e devolve a identidade fixa de ID 1. Todos os clientes autenticados compartilham essa identidade. A tela de cadastro explica a indisponibilidade de novas contas.
 
-```powershell
-node -e "const fs=require('node:fs'); if(fs.existsSync('data/usuarios.json') || process.env.SISAUT_USERS_FILE) throw Error('Base já configurada'); const senha=require('node:crypto').randomBytes(18).toString('hex'); require('./lib/usuarios-store').cadastrar({nome:'Aluno',email:'aluno@example.invalid',hashSenha:require('bcrypt-nodejs').hashSync(senha)}).then(()=>console.log(senha))"
-```
+No navegador, o Laravel guarda o JWT na sessão e o envia ao SistAUT. Ao sair, a sessão é invalidada. Na API, copie apenas `res.token` para **Authorize** e descarte o token ao terminar. Cópias do JWT continuam utilizáveis, pois o exemplo não implementa revogação nem prazo explícito de expiração. Evite dados reais e exposição pública. O terminal do SistAUT imprime o hash de demonstração.
 
-Use o e-mail `aluno@example.invalid` e a senha gerada no login. No Swagger, copie somente o valor de `res.token` para **Authorize**. O JWT vale 25 minutos. Para encerrar o acesso, envie o token a `POST /api/usuarios/logout` no Laravel ou a `POST /usuarios/logout` no SistAUT.
-
-Os [guias anteriores](labs-reserva/docs/) registram a versão antiga do projeto. Para esta estrutura, siga as instruções deste README.
+Consulte a [arquitetura](labs-reserva/docs/arquitetura.md) e o [mapa dos arquivos](labs-reserva/docs/arquivos-modificados.md).

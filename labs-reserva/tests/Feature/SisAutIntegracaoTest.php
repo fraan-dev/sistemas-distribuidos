@@ -12,7 +12,6 @@ uses(RefreshDatabase::class);
 
 const SISAUT_TESTE_URL = 'http://sistaut.test/usuarios/autenticacao';
 const SISAUT_TESTE_LOGIN = 'http://sistaut.test/usuarios/signin';
-const SISAUT_TESTE_CADASTRO = 'http://sistaut.test/usuarios/signup';
 const SISAUT_TESTE_TOKEN = 'token-de-teste';
 const SISAUT_TESTE_DATA = '2027-01-15';
 
@@ -46,12 +45,7 @@ function urlDisponibilidadeSisAut(Laboratorio $laboratorio, string $inicio = '10
 function fakeSisAutValido(): void
 {
     Http::fake([
-        SISAUT_TESTE_URL => Http::response([
-            'msg' => 'Token validado com sucesso.',
-            'msg_erro' => '',
-            'num_erro' => 0,
-            'res' => ['idusuario' => 'usuario-de-teste'],
-        ]),
+        SISAUT_TESTE_URL => Http::response(['idusuario' => 'usuario-de-teste']),
     ]);
 }
 
@@ -62,7 +56,7 @@ function fakeSisAutLogin(): void
             'msg' => 'Autenticação realizada com sucesso.',
             'msg_erro' => '',
             'num_erro' => 0,
-            'res' => ['idusuario' => 'usuario-de-teste', 'nome' => 'Aluna Teste', 'token' => SISAUT_TESTE_TOKEN],
+            'res' => ['idusuario' => 'usuario-de-teste', 'email' => 'aluna@example.invalid', 'token' => SISAUT_TESTE_TOKEN],
         ]),
     ]);
 }
@@ -85,7 +79,7 @@ it('retorna à página protegida depois de autenticar a sessão web', function (
         ])
         ->assertRedirect($destino)
         ->assertSessionHas(AutenticarSisAut::TOKEN_SESSAO, SISAUT_TESTE_TOKEN)
-        ->assertSessionHas(AutenticarSisAut::NOME_SESSAO, 'Aluna Teste');
+        ->assertSessionHas(AutenticarSisAut::NOME_SESSAO, 'aluna@example.invalid');
 
     expect($this->app['session']->getId())->not->toBe($idOriginal);
     expect($this->app['session']->token())->not->toBe($csrf);
@@ -106,7 +100,7 @@ it('devolve o Bearer da API sem autenticar a sessão web', function () {
 it('permite consultar com a sessão sem exibir o token no perfil', function () {
     $laboratorio = Laboratorio::create(['nome' => 'Laboratório A']);
     Http::fake([
-        SISAUT_TESTE_URL => Http::response(['res' => ['idusuario' => 'usuario-de-teste']]),
+        SISAUT_TESTE_URL => Http::response(['idusuario' => 'usuario-de-teste']),
         "http://sistaut.test/laboratorios/{$laboratorio->id}/disponibilidade" => Http::response(['disponivel' => true]),
     ]);
     $this->withSession([
@@ -133,7 +127,7 @@ it('restringe a listagem e a alteração de reservas ao titular na web e na API'
         SISAUT_TESTE_URL => function (Request $request) {
             $usuario = $request->hasHeader('Authorization', 'Bearer token-a') ? 'usuario-a' : 'usuario-b';
 
-            return Http::response(['res' => ['idusuario' => $usuario]]);
+            return Http::response(['idusuario' => $usuario]);
         },
     ]);
 
@@ -159,34 +153,25 @@ it('restringe a listagem e a alteração de reservas ao titular na web e na API'
 });
 
 it('encerra a sessão e volta a exigir login nas páginas protegidas', function () {
-    Http::fake([
-        'http://sistaut.test/usuarios/logout' => Http::response([
-            'msg' => 'Sessão encerrada.', 'msg_erro' => '', 'num_erro' => 0, 'res' => null,
-        ]),
-    ]);
+    Http::fake();
     $this->withSession([
         AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN,
         AutenticarSisAut::NOME_SESSAO => 'Aluna Teste',
     ]);
     $this->post('/logout')->assertRedirect(route('login'))
+        ->assertSessionHasNoErrors()
         ->assertSessionHas('sucesso', 'Sessão encerrada.')
         ->assertSessionMissing(AutenticarSisAut::TOKEN_SESSAO)
         ->assertSessionMissing(AutenticarSisAut::NOME_SESSAO);
     $this->get('/conta')->assertRedirect(route('login'));
-    Http::assertSent(fn (Request $request) => $request->url() === 'http://sistaut.test/usuarios/logout'
-        && $request->hasHeader('Authorization', 'Bearer '.SISAUT_TESTE_TOKEN));
+    Http::assertNothingSent();
 });
 
-it('encerra a sessão local sem confirmar revogação quando o SistAUT está indisponível', function () {
-    Http::fake(['http://sistaut.test/usuarios/logout' => Http::failedConnection()]);
-    $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])
-        ->post('/logout')->assertRedirect(route('login'))
-        ->assertSessionMissing(AutenticarSisAut::TOKEN_SESSAO)
-        ->assertSessionHasErrors(['logout' => 'Não foi possível confirmar a revogação do token.']);
-
+it('não oferece revogação de JWT pela API', function () {
+    Http::fake();
     $this->postJson('/api/usuarios/logout', [], ['Authorization' => 'Bearer '.SISAUT_TESTE_TOKEN])
-        ->assertServiceUnavailable()
-        ->assertJsonPath('num_erro', 1);
+        ->assertNotFound();
+    Http::assertNothingSent();
 });
 
 it('remove da sessão um token recusado pelo Express', function () {
@@ -205,7 +190,7 @@ it('consulta disponibilidade com Bearer e respeita a sobreposição de horários
     Reserva::create(dadosReservaSisAut($laboratorio));
     $urlExpress = "http://sistaut.test/laboratorios/{$laboratorio->id}/disponibilidade";
     Http::fake([
-        SISAUT_TESTE_URL => Http::response(['res' => ['idusuario' => 'usuario-de-teste']]),
+        SISAUT_TESTE_URL => Http::response(['idusuario' => 'usuario-de-teste']),
         $urlExpress => Http::sequence()
             ->push(['disponivel' => false])
             ->push(['disponivel' => true]),
@@ -248,7 +233,7 @@ it('consulta disponibilidade com Bearer e respeita a sobreposição de horários
 it('usa a decisão do Express sem recalcular a disponibilidade no Laravel', function () {
     $laboratorio = Laboratorio::create(['nome' => 'Laboratório A']);
     Http::fake([
-        SISAUT_TESTE_URL => Http::response(['res' => ['idusuario' => 'usuario-de-teste']]),
+        SISAUT_TESTE_URL => Http::response(['idusuario' => 'usuario-de-teste']),
         "http://sistaut.test/laboratorios/{$laboratorio->id}/disponibilidade" => Http::response(['disponivel' => false]),
     ]);
 
@@ -257,41 +242,27 @@ it('usa a decisão do Express sem recalcular a disponibilidade no Laravel', func
         ->assertJsonPath('disponivel', false);
 });
 
-it('encaminha o Bearer e a confirmação sem modificar a senha', function () {
-    Http::fake([
-        SISAUT_TESTE_URL => Http::response(['res' => ['idusuario' => 'titular']]),
-        SISAUT_TESTE_CADASTRO => Http::response(['num_erro' => 0, 'res' => ['idusuario' => 'novo-aluno']], 201),
-    ]);
-    $senha = ' senha de teste ';
-    $dados = ['nome' => 'Aluno Teste', 'email' => 'novo@example.invalid', 'senha' => $senha, 'confirmarSenha' => $senha];
-
-    $this->post('/cadastro', $dados)->assertRedirect(route('login'));
+it('mantém a tela de cadastro protegida e informa a indisponibilidade', function () {
+    fakeSisAutValido();
+    $this->get('/cadastro')->assertRedirect(route('login'));
     Http::assertNothingSent();
-
     $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])
-        ->post('/cadastro', $dados)->assertRedirect(route('conta'))->assertSessionHas('sucesso');
-
-    Http::assertSent(fn (Request $request) => $request->url() === SISAUT_TESTE_CADASTRO
-        && $request->method() === 'POST'
-        && $request->hasHeader('Authorization', 'Bearer '.SISAUT_TESTE_TOKEN)
-        && $request->data() === $dados);
-    $this->assertDatabaseCount('users', 0);
+        ->get('/cadastro')->assertOk()
+        ->assertSee('O cadastro de novos usuários não está disponível nesta versão do SistAUT.')
+        ->assertSee('type="button" disabled', false);
+    Http::assertSentCount(1);
 });
 
-it('rejeita confirmação incompatível sem enviar ou guardar as senhas', function () {
+it('não encaminha nem guarda senhas de formulários de cadastro antigos', function () {
     fakeSisAutValido();
-
-    $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])->from('/cadastro')->post('/cadastro', [
-        'nome' => 'Aluno Teste',
-        'email' => 'novo@example.invalid',
-        'senha' => 'senha de teste',
-        'confirmarSenha' => 'outra senha',
-    ])->assertRedirect('/cadastro')
-        ->assertSessionHasErrors('senha')
-        ->assertSessionMissing('_old_input.senha')
-        ->assertSessionMissing('_old_input.confirmarSenha');
-
+    $this->post('/cadastro')->assertRedirect(route('login'));
+    $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])
+        ->post('/cadastro', ['senha' => 'ficticia', 'confirmarSenha' => 'ficticia'])
+        ->assertRedirect(route('cadastro'))->assertSessionMissing('_old_input');
     Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request) => $request->url() === SISAUT_TESTE_URL
+        && $request->method() === 'GET' && $request->data() === []);
+    $this->assertDatabaseCount('users', 0);
 });
 
 it('rejeita consulta sem Bearer sem acionar o SisAut', function () {
@@ -434,4 +405,17 @@ it('mantém o CRUD autenticado e bloqueia conflitos de horário', function () {
     $this->deleteJson("/api/reservas/{$id}", [], $headers)->assertOk();
     $this->assertDatabaseMissing('reservas', ['id' => $id]);
     Http::assertSentCount(4);
+});
+
+it('carrega a documentação e os recursos do Swagger sem consultar o SistAUT', function () {
+    Http::fake();
+    $this->get('/api-docs')->assertOk()
+        ->assertSee(asset('swagger/swagger-ui.css'))
+        ->assertSee(asset('swagger/swagger-ui-bundle.js'))
+        ->assertSee('/api/docs');
+    $this->get('/api/docs')->assertOk()->assertHeader('Content-Type', 'application/json');
+    $paths = json_decode(file_get_contents(public_path('openapi.json')), true, flags: JSON_THROW_ON_ERROR)['paths'];
+    expect($paths)->toHaveKey('/api/laboratorios/{laboratorio}/disponibilidade')
+        ->not->toHaveKey('/api/usuarios/logout');
+    Http::assertNothingSent();
 });

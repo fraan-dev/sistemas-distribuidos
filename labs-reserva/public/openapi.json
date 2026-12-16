@@ -3,7 +3,7 @@
   "info": {
     "title": "API do LabsReserva",
     "version": "1.0.0",
-    "description": "Obtenha um JWT em POST /api/usuarios/signin e informe o valor de res.token em Authorize para consultar a disponibilidade ou gerenciar reservas."
+    "description": "Obtenha um JWT em POST /api/usuarios/signin e informe o valor de res.token em Authorize para consultar a disponibilidade ou gerenciar reservas. Ao sair, descarte o JWT no cliente. O SistAUT usa um usuário fixo, sem expiração explícita ou revogação. Utilize apenas dados fictícios em rede controlada."
   },
   "servers": [
     {
@@ -45,12 +45,11 @@
             "content": {
               "application/json": {
                 "example": {
-                  "msg": "Autenticação realizada com sucesso.",
+                  "msg": "Autenticação do Usuário realizado/a com SUCESSO!",
                   "msg_erro": "",
                   "num_erro": 0,
                   "res": {
-                    "idusuario": "f34385fc-1577-4888-8469-1dc5c5f26af4",
-                    "nome": "Aluno de demonstração",
+                    "idusuario": "1",
                     "email": "aluno@example.com",
                     "token": "<JWT retornado pelo servidor>"
                   }
@@ -62,7 +61,7 @@
             "description": "Dados de login incompletos ou inválidos."
           },
           "401": {
-            "description": "E-mail ou senha incorretos."
+            "description": "Credenciais recusadas pelo SistAUT."
           },
           "502": {
             "$ref": "#/components/responses/FalhaRespostaSistAut"
@@ -118,7 +117,7 @@
             "schema": {
               "type": "string",
               "format": "date",
-              "example": "2026-12-15"
+              "example": "2031-06-18"
             }
           },
           {
@@ -145,7 +144,7 @@
               "application/json": {
                 "example": {
                   "laboratorio_id": 1,
-                  "data": "2026-12-15",
+                  "data": "2031-06-18",
                   "hora_inicio": "13:00",
                   "hora_fim": "14:00",
                   "disponivel": true
@@ -308,24 +307,6 @@
           }
         }
       }
-    },
-    "/api/usuarios/logout": {
-      "post": {
-        "summary": "Revogar o JWT da sessão",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Sessão encerrada."
-          },
-          "401": {
-            "description": "Token inválido, expirado ou revogado."
-          }
-        }
-      }
     }
   },
   "components": {
@@ -375,7 +356,7 @@
           "data": {
             "type": "string",
             "format": "date",
-            "example": "2026-12-15"
+            "example": "2031-06-18"
           },
           "hora_inicio": {
             "$ref": "#/components/schemas/Horario"
@@ -420,7 +401,7 @@
             "example": {
               "laboratorio_id": 1,
               "responsavel": "Equipe de demonstração",
-              "data": "2026-12-15",
+              "data": "2031-06-18",
               "hora_inicio": "13:00",
               "hora_fim": "14:00"
             }
@@ -430,7 +411,7 @@
     },
     "responses": {
       "TokenInvalido": {
-        "description": "Token Bearer ausente, inválido ou expirado."
+        "description": "Token Bearer ausente ou inválido."
       },
       "FalhaRespostaSistAut": {
         "description": "Resposta inesperada do serviço de autenticação."

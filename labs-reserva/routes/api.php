@@ -20,9 +20,6 @@ Route::get('/laboratorios', function () {
 
 // Rotas protegidas por Bearer Token
 
-// Revoga no SistAUT o JWT enviado no cabeçalho.
-Route::post('/usuarios/logout', [SisAutController::class, 'logoutApi']);
-
 // Consulta a disponibilidade de um laboratório.
 Route::get('/laboratorios/{laboratorio}/disponibilidade', DisponibilidadeController::class)
     ->middleware('sisaut')

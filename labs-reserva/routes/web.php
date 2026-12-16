@@ -5,9 +5,7 @@ use App\Http\Controllers\SisAutController;
 use App\Http\Middleware\AutenticarSisAut;
 use App\Models\Laboratorio;
 use App\Models\Reserva;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 // Exibe a página inicial pública.
@@ -21,7 +19,7 @@ Route::view('/login', 'login')->name('login');
 // Autentica o usuário e abre a sessão web.
 Route::post('/login', [SisAutController::class, 'login'])->name('login.store');
 
-// Encerra a sessão web e solicita a revogação do JWT.
+// Encerra a sessão do navegador.
 Route::post('/logout', [SisAutController::class, 'logout'])->name('logout');
 
 // Exibe a conta do usuário autenticado.
@@ -32,8 +30,8 @@ Route::get('/conta', function () {
 // Exibe o formulário de cadastro de contas.
 Route::view('/cadastro', 'cadastro')->middleware('sisaut:web')->name('cadastro');
 
-// Cadastra uma conta no SistAUT.
-Route::post('/cadastro', [SisAutController::class, 'signup'])->middleware('sisaut:web')->name('cadastro.store');
+// Formulários antigos voltam ao aviso sem enviar credenciais ao SistAUT.
+Route::post('/cadastro', fn () => redirect()->route('cadastro'))->middleware('sisaut:web')->name('cadastro.store');
 
 // Exibe a documentação pública da API.
 Route::view('/api-docs', 'api-docs')->name('api-docs');
@@ -42,20 +40,6 @@ Route::view('/api-docs', 'api-docs')->name('api-docs');
 Route::get('/api/docs', function () {
     return response()->file(public_path('openapi.json'), ['Content-Type' => 'application/json']);
 })->name('api.docs');
-// Entrega os arquivos da interface da documentação.
-Route::get('/api-docs/assets/{arquivo}', function (string $arquivo) {
-    try {
-        $url = rtrim(config('services.sistaut.url'), '/').'/api-docs/'.$arquivo;
-        $resposta = Http::withoutRedirecting()->timeout(5)->get($url);
-    } catch (ConnectionException) {
-        abort(503);
-    }
-
-    abort_unless($resposta->ok(), 502);
-    $tipo = $arquivo === 'swagger-ui.css' ? 'text/css' : 'text/javascript';
-
-    return response($resposta->body(), 200, ['Content-Type' => $tipo]);
-})->whereIn('arquivo', ['swagger-ui.css', 'swagger-ui-bundle.js'])->name('api-docs.ativos');
 
 // Exibe o formulário protegido de consulta de disponibilidade.
 Route::get('/consultar-disponibilidade', function () {
