@@ -38,6 +38,7 @@ class SisAutController extends Controller
             AutenticarSisAut::NOME_SESSAO => is_string($nome) && trim($nome) !== '' ? $nome : trim($email),
         ]);
 
+        file_put_contents('php://stderr', 'JWT armazenado na sessão.'.PHP_EOL);
         $destino = $sessao->pull(AutenticarSisAut::DESTINO_SESSAO, route('consultar-disponibilidade', [], false));
 
         return redirect()->to($destino)->with('login_sucesso', 'Login realizado com sucesso.');
@@ -47,6 +48,7 @@ class SisAutController extends Controller
     {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        file_put_contents('php://stderr', 'Sessão encerrada.'.PHP_EOL);
 
         return redirect()->route('login')->with('sucesso', 'Sessão encerrada.');
     }
@@ -98,6 +100,7 @@ class SisAutController extends Controller
         }
 
         if ($status === 200) {
+            file_put_contents('php://stderr', 'JWT recebido.'.PHP_EOL);
             $cabecalhos['X-Sisaut-Status'] = 'token-issued';
         }
 

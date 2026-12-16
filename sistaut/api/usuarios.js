@@ -43,8 +43,6 @@ module.exports = app => {
         let senhaBD = "senha"
 
         obterHash(senhaBD, hash => {
-            console.log("Hash: " + hash)
-
             let user = {
                 "idusuario": "1",
                 "email": "email@gmail.com",
@@ -79,6 +77,7 @@ module.exports = app => {
                             }
 
                         )
+                        console.log('JWT gerado com sucesso.')
                     })
             } else {
                 res.status(400).json(

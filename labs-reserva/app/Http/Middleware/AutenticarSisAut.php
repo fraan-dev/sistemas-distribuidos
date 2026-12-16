@@ -30,7 +30,6 @@ class AutenticarSisAut
             try {
                 $resposta = Cache::store('file')->lock(self::BLOQUEIO_RESERVAS, 120)
                     ->block(5, fn () => $this->autenticar($request, $next, $canal));
-                file_put_contents('php://stderr', "POST /{$request->route()->uri()} {$resposta->getStatusCode()}".PHP_EOL);
 
                 return $resposta;
             } catch (LockTimeoutException) {
@@ -67,6 +66,7 @@ class AutenticarSisAut
         ];
 
         if ($resposta->unauthorized()) {
+            file_put_contents('php://stderr', 'Token inválido.'.PHP_EOL);
             if ($canal === 'web') {
                 $request->session()->forget([self::TOKEN_SESSAO, self::NOME_SESSAO]);
             }
@@ -86,6 +86,7 @@ class AutenticarSisAut
 
         $request->attributes->set(self::TOKEN_AUTENTICADO, $token);
         $request->attributes->set(self::USUARIO_AUTENTICADO, $idUsuario);
+        file_put_contents('php://stderr', 'Token válido.'.PHP_EOL);
         $resultado = $next($request);
         $resultado->headers->add([...$cabecalhos, 'X-Sisaut-Status' => 'token-validated']);
 

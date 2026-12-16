@@ -44,6 +44,8 @@ class DisponibilidadeController extends Controller
             return response()->json(['erro' => 'Resposta inválida do serviço de disponibilidade.'], 502);
         }
 
+        file_put_contents('php://stderr', ($disponivel ? 'Horário disponível.' : 'Horário ocupado.').PHP_EOL);
+
         return response()->json([
             'laboratorio_id' => $laboratorio->id,
             ...$dados,
