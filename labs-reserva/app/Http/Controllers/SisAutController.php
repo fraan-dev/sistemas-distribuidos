@@ -11,6 +11,47 @@ use Illuminate\Support\Facades\Http;
 
 class SisAutController extends Controller
 {
+    public function signup(Request $request): RedirectResponse
+    {
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:254'],
+            'senha' => ['required', 'string', 'min:6', 'same:confirmarSenha'],
+            'confirmarSenha' => ['required', 'string'],
+        ], [
+            'nome.required' => 'Informe seu nome.',
+            'email.required' => 'Informe seu e-mail.',
+            'email.email' => 'Informe um e-mail válido.',
+            'senha.required' => 'Informe uma senha.',
+            'senha.min' => 'A senha deve ter pelo menos 6 caracteres.',
+            'senha.same' => 'As senhas não coincidem.',
+            'confirmarSenha.required' => 'Confirme sua senha.',
+        ]);
+
+        $campos = $request->only('nome', 'email');
+        if (strlen($dados['senha']) > 72) {
+            return back()->withInput($campos)->withErrors(['senha' => 'A senha deve ter até 72 bytes.']);
+        }
+
+        try {
+            $resposta = Http::sistaut('POST', '/usuarios/signup', $dados);
+        } catch (ConnectionException) {
+            return back()->withInput($campos)->withErrors(['cadastro' => 'Servidor de autenticação indisponível.']);
+        }
+
+        if ($resposta->created() && $resposta->json('num_erro') === 0 && $resposta->json('res.idusuario')) {
+            return redirect()->route('login')->with('sucesso', 'Cadastro realizado com sucesso.');
+        }
+
+        $mensagem = match ($resposta->status()) {
+            409 => 'E-mail já cadastrado.',
+            400 => 'Confira os dados informados.',
+            default => 'Não foi possível confirmar o cadastro.',
+        };
+
+        return back()->withInput($campos)->withErrors(['cadastro' => $mensagem]);
+    }
+
     public function signin(Request $request): JsonResponse
     {
         $dados = $request->isJson() ? json_decode($request->getContent(), true) : null;

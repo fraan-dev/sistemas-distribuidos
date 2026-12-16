@@ -36,6 +36,7 @@
             <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
 
             <div class="acoes-formulario">
+                <a class="botao botao-cinza" href="{{ route('cadastro') }}">Criar conta</a>
                 <button class="botao botao-verde" type="submit">Entrar</button>
             </div>
         </form>

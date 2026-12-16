@@ -1,24 +1,92 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "SistAut",
-    "version": "1.0.0",
-    "description": "Execute o login com os dados de teste, copie o valor de res.token e cole no botão Authorize para consultar o usuário autenticado."
+    "title": "SistAUT",
+    "version": "1.1.0",
+    "description": "Cadastre uma conta e use res.token do login como Bearer por uma hora."
   },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
   "paths": {
-    "/usuarios/signin": {
+    "/usuarios/signup": {
       "post": {
-        "summary": "Fazer login e obter um token",
+        "summary": "Criar conta",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "senha"],
+                "required": [
+                  "nome",
+                  "email",
+                  "senha",
+                  "confirmarSenha"
+                ],
                 "properties": {
-                  "email": { "type": "string", "format": "email", "example": "email@gmail.com" },
-                  "senha": { "type": "string", "example": "senha" }
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 6,
+                    "description": "Até 72 bytes."
+                  },
+                  "confirmarSenha": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cadastro realizado. res contém idusuario, nome e email."
+          },
+          "400": {
+            "description": "Dados inválidos ou senhas diferentes."
+          },
+          "409": {
+            "description": "E-mail já cadastrado."
+          },
+          "500": {
+            "description": "Erro ao salvar."
+          }
+        }
+      }
+    },
+    "/usuarios/signin": {
+      "post": {
+        "summary": "Entrar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "senha"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "format": "password"
+                  }
                 }
               }
             }
@@ -26,56 +94,116 @@
         },
         "responses": {
           "200": {
-            "description": "Confira num_erro. O valor 0 indica que o token está disponível em res.token. O valor 1 indica falha no login.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "loginAceito": {
-                    "value": {
-                      "msg": "Autenticação do Usuário realizado/a com SUCESSO!",
-                      "msg_erro": "",
-                      "num_erro": 0,
-                      "res": { "idusuario": "1", "email": "email@gmail.com", "token": "<token retornado pelo servidor>" }
-                    }
-                  },
-                  "loginRecusado": {
-                    "value": { "msg": "", "msg_erro": "Login ou senha incorretos!", "num_erro": 1 }
-                  }
-                }
-              }
-            }
+            "description": "res contém idusuario, nome, email e token."
           },
           "400": {
-            "description": "Informe o e-mail e a senha.",
-            "content": {
-              "application/json": {
-                "example": { "msg": "", "msg_erro": "Dados incompletos", "num_erro": 1 }
-              }
-            }
+            "description": "Dados inválidos."
+          },
+          "401": {
+            "description": "E-mail ou senha incorretos."
+          },
+          "500": {
+            "description": "Erro de leitura."
           }
         }
       }
     },
     "/usuarios/autenticacao": {
       "get": {
-        "summary": "Consultar o ID do usuário autenticado",
-        "security": [{ "bearerAuth": [] }],
+        "summary": "Validar o JWT",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Token aceito.",
-            "content": {
-              "application/json": {
-                "example": { "idusuario": "1" }
-              }
-            }
+            "description": "Retorna idusuario na raiz do JSON."
           },
           "401": {
-            "description": "Token ausente ou inválido.",
-            "content": {
-              "application/json": {
-                "example": { "erro": "Informe um token Bearer válido." }
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/laboratorios/{laboratorio}/disponibilidade": {
+      "post": {
+        "summary": "Comparar horários sem gravar reservas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "laboratorio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "data",
+                  "hora_inicio",
+                  "hora_fim",
+                  "reservas"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "hora_inicio": {
+                    "type": "string",
+                    "example": "08:00"
+                  },
+                  "hora_fim": {
+                    "type": "string",
+                    "example": "10:00"
+                  },
+                  "reservas": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "hora_inicio",
+                        "hora_fim"
+                      ],
+                      "properties": {
+                        "hora_inicio": {
+                          "type": "string",
+                          "example": "08:00"
+                        },
+                        "hora_fim": {
+                          "type": "string",
+                          "example": "10:00"
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "disponivel indica se o horário está livre."
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Dados inválidos."
           }
         }
       }
@@ -86,8 +214,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "Cole apenas o valor de res.token. A página adiciona o prefixo Bearer."
+        "bearerFormat": "JWT"
       }
     }
   }

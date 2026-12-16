@@ -5,6 +5,10 @@
 | Laravel, porta 8000 | Telas Blade, sessão, API, Swagger e persistência no SQLite |
 | SistAUT, porta 3000 | Login, validação do JWT pelo Passport e cálculo de disponibilidade |
 
+## Cadastro individual
+
+O formulário público em `/cadastro` envia os dados ao Laravel, que chama `POST /usuarios/signup` no Express. Cada usuário recebe um UUID. O arquivo local `sistaut/data/usuarios.json` armazena nome, e-mail normalizado e hash bcrypt junto ao identificador. O SQLite do Laravel mantém laboratórios, reservas e sessões. A chave `sisaut_usuario_id` liga cada reserva ao usuário do SistAUT.
+
 ## Fluxo de uma consulta
 
 1. O navegador envia o formulário a `POST /login`. Um cliente externo usa `POST /api/usuarios/signin` com JSON. O Laravel chama `POST /usuarios/signin` no Express.
@@ -20,4 +24,4 @@ No AdotaPet, o React guarda o JWT no armazenamento local do navegador e usa o to
 
 ## Limites da demonstração
 
-O login usa identidade fixa. A senha é comparada e o e-mail informado não identifica contas diferentes. O cadastro está indisponível. Sair encerra a sessão web. O JWT não tem expiração explícita nem revogação. Use apenas uma base fictícia em rede controlada. O [roteiro de testes](fluxo-de-testes.md) explica a preparação.
+O JWT contém o UUID e expira em uma hora. O Passport recusa tokens antigos sem expiração. O logout encerra a sessão web, sem revogação antecipada das cópias do JWT. Preserve o arquivo de usuários. Criar uma conta com o mesmo e-mail após perder o arquivo gera outro UUID. Reservas anteriores continuam bloqueando os intervalos originais. O JSON local pressupõe uma única instância Express em ambiente acadêmico. Veja o [roteiro de testes](fluxo-de-testes.md).

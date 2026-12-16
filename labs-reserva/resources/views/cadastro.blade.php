@@ -9,24 +9,33 @@
             <h1>Criar conta</h1>
         </div>
 
-        <p class="mensagem-erro" role="status">O cadastro de novos usuários não está disponível nesta versão do SistAUT.</p>
+        @if ($errors->any())
+            <div class="mensagem-erro" role="alert">
+                <ul>
+                    @foreach ($errors->all() as $erro)
+                        <li>{{ $erro }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-        <form>
+        <form action="{{ route('cadastro.store') }}" method="POST">
+            @csrf
             <label for="cadastro-nome">Nome</label>
-            <input id="cadastro-nome" name="nome" autocomplete="name" disabled>
+            <input id="cadastro-nome" name="nome" value="{{ old('nome') }}" autocomplete="name" required>
 
             <label for="cadastro-email">E-mail</label>
-            <input id="cadastro-email" name="email" type="email" autocomplete="email" disabled>
+            <input id="cadastro-email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required>
 
             <label for="cadastro-senha">Senha</label>
-            <input id="cadastro-senha" name="senha" type="password" autocomplete="new-password" minlength="6" disabled>
+            <input id="cadastro-senha" name="senha" type="password" autocomplete="new-password" minlength="6" required>
 
             <label for="cadastro-confirmacao">Confirme a senha</label>
-            <input id="cadastro-confirmacao" name="confirmarSenha" type="password" autocomplete="new-password" minlength="6" disabled>
+            <input id="cadastro-confirmacao" name="confirmarSenha" type="password" autocomplete="new-password" minlength="6" required>
 
             <div class="acoes-formulario">
                 <a class="botao botao-cinza" href="{{ route('login') }}">Voltar para o login</a>
-                <button class="botao botao-verde" type="button" disabled>Cadastrar</button>
+                <button class="botao botao-verde" type="submit">Cadastrar</button>
             </div>
         </form>
     </div>

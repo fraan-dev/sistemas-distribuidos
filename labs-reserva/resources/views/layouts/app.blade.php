@@ -47,7 +47,6 @@
                     <div class="menu-perfil-opcoes">
                         <a href="{{ route('conta') }}">Meu perfil</a>
                         <a href="{{ route('reservas') }}">Minhas reservas</a>
-                        <a href="{{ route('cadastro') }}">Cadastrar usuário</a>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button type="submit">Sair</button>

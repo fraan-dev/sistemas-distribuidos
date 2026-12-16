@@ -3,7 +3,7 @@
   "info": {
     "title": "API do LabsReserva",
     "version": "1.0.0",
-    "description": "Obtenha um JWT em POST /api/usuarios/signin e informe o valor de res.token em Authorize para consultar a disponibilidade ou gerenciar reservas. Ao sair, descarte o JWT no cliente. O SistAUT usa um usuário fixo, sem expiração explícita ou revogação. Utilize apenas dados fictícios em rede controlada."
+    "description": "Obtenha um JWT em POST /api/usuarios/signin e informe o valor de res.token em Authorize para consultar a disponibilidade ou gerenciar reservas. Ao sair, descarte o JWT no cliente. Crie uma conta em /cadastro. Cada JWT dura uma hora e não possui revogação antecipada. Utilize apenas dados fictícios em rede controlada."
   },
   "servers": [
     {
@@ -45,11 +45,12 @@
             "content": {
               "application/json": {
                 "example": {
-                  "msg": "Autenticação do Usuário realizado/a com SUCESSO!",
+                  "msg": "Autenticação realizada com sucesso.",
                   "msg_erro": "",
                   "num_erro": 0,
                   "res": {
-                    "idusuario": "1",
+                    "idusuario": "550e8400-e29b-41d4-a716-446655440000",
+                    "nome": "Aluno Teste",
                     "email": "aluno@example.com",
                     "token": "<JWT retornado pelo servidor>"
                   }

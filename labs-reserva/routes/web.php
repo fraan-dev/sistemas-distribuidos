@@ -28,10 +28,9 @@ Route::get('/conta', function () {
 })->middleware('sisaut:web')->name('conta');
 
 // Exibe o formulário de cadastro de contas.
-Route::view('/cadastro', 'cadastro')->middleware('sisaut:web')->name('cadastro');
+Route::view('/cadastro', 'cadastro')->name('cadastro');
 
-// Formulários antigos voltam ao aviso sem enviar credenciais ao SistAUT.
-Route::post('/cadastro', fn () => redirect()->route('cadastro'))->middleware('sisaut:web')->name('cadastro.store');
+Route::post('/cadastro', [SisAutController::class, 'signup'])->name('cadastro.store');
 
 // Exibe a documentação pública da API.
 Route::view('/api-docs', 'api-docs')->name('api-docs');

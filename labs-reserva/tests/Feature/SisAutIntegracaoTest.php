@@ -242,27 +242,36 @@ it('usa a decisão do Express sem recalcular a disponibilidade no Laravel', func
         ->assertJsonPath('disponivel', false);
 });
 
-it('mantém a tela de cadastro protegida e informa a indisponibilidade', function () {
-    fakeSisAutValido();
-    $this->get('/cadastro')->assertRedirect(route('login'));
-    Http::assertNothingSent();
-    $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])
-        ->get('/cadastro')->assertOk()
-        ->assertSee('O cadastro de novos usuários não está disponível nesta versão do SistAUT.')
-        ->assertSee('type="button" disabled', false);
-    Http::assertSentCount(1);
+it('permite criar conta antes do login sem criar usuário no SQLite', function () {
+    $url = 'http://sistaut.test/usuarios/signup';
+    Http::fake([$url => Http::response(['num_erro' => 0, 'res' => ['idusuario' => 'aluno-a']], 201)]);
+    $this->get('/login')->assertOk()->assertSee(route('cadastro'));
+    $this->get('/cadastro')->assertOk()->assertSee(route('cadastro.store'));
+    $dados = ['nome' => 'Aluno A', 'email' => 'a@example.invalid', 'senha' => 'Teste123', 'confirmarSenha' => 'Teste123'];
+    $this->post('/cadastro', $dados)->assertRedirect(route('login'))
+        ->assertSessionHas('sucesso', 'Cadastro realizado com sucesso.')
+        ->assertSessionMissing(AutenticarSisAut::TOKEN_SESSAO);
+    Http::assertSent(fn (Request $request) => $request->url() === $url
+        && $request->method() === 'POST' && ! $request->hasHeader('Authorization')
+        && $request->data() === $dados);
+    $this->assertDatabaseCount('users', 0);
 });
 
-it('não encaminha nem guarda senhas de formulários de cadastro antigos', function () {
-    fakeSisAutValido();
-    $this->post('/cadastro')->assertRedirect(route('login'));
-    $this->withSession([AutenticarSisAut::TOKEN_SESSAO => SISAUT_TESTE_TOKEN])
-        ->post('/cadastro', ['senha' => 'ficticia', 'confirmarSenha' => 'ficticia'])
-        ->assertRedirect(route('cadastro'))->assertSessionMissing('_old_input');
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $request) => $request->url() === SISAUT_TESTE_URL
-        && $request->method() === 'GET' && $request->data() === []);
-    $this->assertDatabaseCount('users', 0);
+it('informa e-mail duplicado sem guardar as senhas na sessão', function () {
+    Http::fake(['http://sistaut.test/usuarios/signup' => Http::response(['num_erro' => 1], 409)]);
+    $this->from('/cadastro')->post('/cadastro', [
+        'nome' => 'Aluno A', 'email' => 'a@example.invalid', 'senha' => 'Teste123', 'confirmarSenha' => 'Teste123',
+    ])->assertRedirect('/cadastro')->assertSessionHasErrors(['cadastro' => 'E-mail já cadastrado.'])
+        ->assertSessionMissing('_old_input.senha')->assertSessionMissing('_old_input.confirmarSenha');
+});
+
+it('rejeita senhas diferentes antes de chamar o SistAUT', function () {
+    Http::fake();
+    $this->from('/cadastro')->post('/cadastro', [
+        'nome' => 'Aluno A', 'email' => 'a@example.invalid', 'senha' => 'Teste123', 'confirmarSenha' => 'Teste456',
+    ])->assertSessionHasErrors('senha')->assertSessionMissing('_old_input.senha')
+        ->assertSessionMissing('_old_input.confirmarSenha');
+    Http::assertNothingSent();
 });
 
 it('rejeita consulta sem Bearer sem acionar o SisAut', function () {

@@ -137,13 +137,15 @@ if (-not (Test-Path .env)) {
     $segredo = node -p "require('node:crypto').randomBytes(32).toString('hex')"
     Set-Content -Path .env -Encoding ascii -Value "module.exports = { authSecret: '$segredo' }"
 }
-npm.cmd start
+node index.js
 ```
 
 ### Acesso para demonstração
 
-Use o e-mail fictício `aluno@example.invalid` e a senha didática `senha` do exemplo do professor. O SistAUT exige um e-mail preenchido, compara a senha e devolve a identidade fixa de ID 1. Todos os clientes autenticados compartilham essa identidade. A tela de cadastro explica a indisponibilidade de novas contas.
+Abra [Criar conta](http://127.0.0.1:8000/cadastro) antes do primeiro login. Cadastre duas contas fictícias com e-mails diferentes. O Laravel envia nome, e-mail, senha e confirmação a `POST /usuarios/signup`. O SistAUT normaliza o e-mail, gera um UUID e grava nome, e-mail e hash bcrypt em `sistaut/data/usuarios.json`. O arquivo nasce vazio na primeira execução e fica fora do Git. Preserve-o entre reinícios. As credenciais do antigo usuário fixo deixaram de funcionar.
 
-No navegador, o Laravel guarda o JWT na sessão e o envia ao SistAUT. Ao sair, a sessão é invalidada. Na API, copie apenas `res.token` para **Authorize** e descarte o token ao terminar. Cópias do JWT continuam utilizáveis, pois o exemplo não implementa revogação nem prazo explícito de expiração. Evite dados reais e exposição pública. O terminal do SistAUT imprime o hash de demonstração.
+O login devolve um JWT individual válido por uma hora. No navegador, o Laravel guarda o JWT na sessão. Na API, copie apenas `res.token` para **Authorize**. Sair encerra a sessão web. Descarte cópias do JWT no cliente, pois elas continuam válidas até a expiração. Tokens antigos sem expiração são recusados.
 
-Consulte a [arquitetura](labs-reserva/docs/arquitetura.md) e o [mapa dos arquivos](labs-reserva/docs/arquivos-modificados.md).
+A lista pessoal mostra só as reservas associadas ao UUID autenticado. Reservas anteriores conservam seus titulares e continuam ocupando horários. Nenhuma conta nova herda reservas pelo nome ou e-mail.
+
+Use apenas dados fictícios e rede controlada. Consulte a [arquitetura](labs-reserva/docs/arquitetura.md), o [mapa dos arquivos](labs-reserva/docs/arquivos-modificados.md) e o [roteiro de apresentação](labs-reserva/docs/guia-apresentacao.md).
