@@ -15,6 +15,9 @@ module.exports = app => {
             return done(null, false)
         }
 
+        console.log('autenticacao')
+        console.log('Token válido.')
+        console.log('ID do usuário autenticado:', payload.idusuario)
         return done(null, { idusuario: payload.idusuario })
     })
 

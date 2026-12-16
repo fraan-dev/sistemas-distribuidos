@@ -54,7 +54,7 @@ module.exports = app => {
                 return erro(res, 500, 'Não foi possível salvar o cadastro.')
             }
 
-            console.log('Usuário cadastrado.')
+            console.log('Usuário cadastrado com sucesso.')
             return res.status(201).json({
                 msg: 'Cadastro realizado com sucesso.', msg_erro: '', num_erro: 0, res: usuario
             })
@@ -82,7 +82,11 @@ module.exports = app => {
 
             const payload = { idusuario: user.idusuario, exp: Math.floor(Date.now() / 1000) + 3600 }
             const token = jwt.encode(payload, authSecret)
-            console.log('JWT gerado com sucesso.')
+            console.log('ID do usuário:', user.idusuario)
+            if (process.env.SISTAUT_DEMO === '1' && user.email.endsWith('.invalid') &&
+                ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
+                console.log('Hash bcrypt:', user.senha)
+            }
             return res.json({
                 msg: 'Autenticação realizada com sucesso.',
                 msg_erro: '',

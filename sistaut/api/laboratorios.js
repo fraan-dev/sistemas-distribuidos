@@ -21,8 +21,6 @@ module.exports = app => {
     }
 
     const disponibilidade = (req, res) => {
-        console.log('disponibilidade')
-
         const laboratorio = Number(req.params.laboratorio)
         const { data, hora_inicio, hora_fim, reservas } = req.body ?? {}
 
@@ -62,8 +60,7 @@ module.exports = app => {
             }
         }
 
-        console.log('Laboratório:', laboratorio)
-        console.log('Disponível:', disponivel)
+        console.log('disponibilidade:', disponivel)
 
         return res.json({
             laboratorio_id: laboratorio,
