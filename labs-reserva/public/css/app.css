@@ -1,0 +1,262 @@
+:root {
+    color-scheme: light;
+    --verde-escuro: #224a2b;
+    --verde: #3e7428;
+    --verde-claro: #eaf3e4;
+    --borda: #dce5dc;
+    --texto: #182620;
+    --texto-secundario: #4c5b64;
+    --superficie: #fff;
+    --fundo: #f4f7f4;
+    --espaco-4: .25rem;
+    --espaco-8: .5rem;
+    --espaco-12: .75rem;
+    --espaco-16: 1rem;
+    --espaco-24: 1.5rem;
+    --espaco-32: 2rem;
+    --largura-pagina: 74rem;
+    --margem-pagina: var(--espaco-24);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--texto);
+    background: var(--fundo);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { min-height: 100vh; margin: 0; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+a { color: var(--verde-escuro); }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; color: var(--verde-escuro); line-height: 1.18; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.025em; }
+p { margin: var(--espaco-8) 0 0; color: var(--texto-secundario); line-height: 1.5; }
+
+.topo { background: var(--superficie); border-bottom: 1px solid var(--borda); }
+.topo-conteudo, main {
+    width: min(100%, var(--largura-pagina));
+    margin-inline: auto;
+    padding-inline: var(--margem-pagina);
+}
+.topo-conteudo {
+    padding-block: var(--espaco-8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-12);
+}
+.marca { font-size: 1.125rem; font-weight: 750; text-decoration: none; }
+.topo nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--espaco-4); }
+.topo nav :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: var(--espaco-4) var(--espaco-8);
+    border: 0;
+    border-radius: .5rem;
+    background: transparent;
+    color: var(--verde-escuro);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.topo nav :is(a:hover, button:hover, a[aria-current="page"]) { background: var(--verde-claro); }
+.menu-perfil { position: relative; max-width: 100%; }
+.menu-perfil summary {
+    padding: var(--espaco-8) var(--espaco-12);
+    border: 1px solid var(--borda);
+    border-radius: .5rem;
+    color: var(--verde-escuro);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.menu-perfil-opcoes {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: 0;
+    min-width: 10rem;
+    padding: var(--espaco-4);
+    border: 1px solid var(--borda);
+    border-radius: .5rem;
+    background: var(--superficie);
+}
+.menu-perfil-opcoes :is(a, button) { display: flex; width: 100%; justify-content: flex-start; }
+main { flex: 1; padding-block: var(--espaco-24); }
+main:has(> #swagger-ui) { width: min(100%, 100rem); padding: clamp(1rem, 3vw, 2rem); }
+footer { padding: var(--espaco-12); text-align: center; color: var(--texto-secundario); font-size: .9rem; }
+
+.botao {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: var(--espaco-4) var(--espaco-12);
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    background: var(--verde);
+    color: #fff;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.botao:hover { background: var(--verde-escuro); }
+.botao-cinza { background: #fff; border-color: #6e9460; color: var(--verde-escuro); }
+.botao-cinza:hover { background: var(--verde-claro); }
+.botao-perigo { background: #fff; border-color: #d37070; color: #9c2424; }
+.botao-perigo:hover { background: #fff1f1; }
+.botao:disabled { opacity: .7; cursor: wait; }
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--verde-claro);
+}
+.hero-conteudo { padding: var(--espaco-32); align-self: center; }
+.hero-conteudo p { max-width: 34ch; }
+.hero-foto { display: block; width: 100%; height: clamp(12rem, 23vw, 19rem); object-fit: cover; align-self: center; }
+.hero-acoes, .acoes-formulario { display: flex; flex-wrap: wrap; gap: var(--espaco-8); margin-top: var(--espaco-16); }
+.grid-laboratorios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--espaco-12); }
+.card, .card-laboratorio {
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: .85rem;
+    padding: var(--espaco-16);
+}
+
+.cabecalho-laboratorios, .cabecalho-reservas { margin-bottom: var(--espaco-16); }
+.cabecalho-reservas { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--espaco-8); }
+.card-laboratorio { display: flex; flex-direction: column; gap: var(--espaco-12); padding: var(--espaco-12); }
+.foto-laboratorio { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 10rem; object-fit: cover; border-radius: .55rem; }
+.conteudo-laboratorio { min-width: 0; overflow-wrap: anywhere; }
+.conteudo-laboratorio h2 { font-size: 1.2rem; }
+
+.tabela-reservas {
+    width: 100%;
+    border: 1px solid var(--borda);
+    border-spacing: 0;
+    border-radius: .8rem;
+    overflow: hidden;
+    background: #fff;
+    font-size: .95rem;
+}
+.tabela-reservas thead { background: #eef4ed; color: var(--verde-escuro); }
+.tabela-reservas th, .tabela-reservas td { padding: var(--espaco-8) var(--espaco-12); text-align: left; overflow-wrap: anywhere; }
+.tabela-reservas tbody tr + tr > * { border-top: 1px solid var(--borda); }
+.tabela-reservas small { display: block; margin-top: var(--espaco-4); color: var(--texto-secundario); font-weight: 400; }
+.rotulo-movel { display: none; }
+.acoes-reserva { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espaco-4); }
+.acoes-reserva .botao { min-height: 2rem; padding: var(--espaco-4) var(--espaco-8); }
+.total-reservas { margin-top: var(--espaco-12); font-size: .9rem; }
+.totais-admin {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--espaco-12);
+    margin: 0 0 var(--espaco-16);
+}
+.totais-admin > div, .filtros-admin {
+    padding: var(--espaco-12);
+    border: 1px solid var(--borda);
+    border-radius: .65rem;
+    background: var(--superficie);
+}
+.totais-admin dt { color: var(--texto-secundario); font-size: .9rem; }
+.totais-admin dd { margin: var(--espaco-4) 0 0; font-size: 1.6rem; font-weight: 700; color: var(--verde-escuro); }
+.filtros-admin.form-card {
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--espaco-12);
+    margin-bottom: var(--espaco-16);
+}
+.filtros-admin > div { flex: 1 1 10rem; min-width: 0; }
+.filtros-admin label { display: block; margin-bottom: var(--espaco-4); font-weight: 650; }
+.filtros-admin .acoes-filtros-admin {
+    flex: 0 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-8);
+}
+.tabela-admin { font-size: .9rem; }
+.tabela-admin th, .tabela-admin td { vertical-align: top; }
+.tabela-admin td:last-child .botao { min-height: 2rem; padding: var(--espaco-4) var(--espaco-8); }
+.tabela-admin input[type="checkbox"] { accent-color: var(--verde); }
+
+.form-card { max-width: 30rem; margin-inline: auto; }
+:is(.pagina-consulta, .pagina-nova-reserva) .form-card, main > .form-card { max-width: 36rem; }
+.cabecalho-formulario { margin-bottom: var(--espaco-12); }
+.form-card form > label, .linha-horarios label, .pagina-conta label {
+    display: block;
+    margin: var(--espaco-8) 0 var(--espaco-4);
+    font-weight: 650;
+}
+.form-card form :where(input:not([type="radio"], [type="checkbox"], [type="hidden"]), select, textarea),
+.filtros-admin :where(input, select),
+.pagina-conta textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: var(--espaco-8);
+    border: 1px solid #aebcb2;
+    border-radius: .5rem;
+    background: #fff;
+    color: var(--texto);
+}
+.form-card form textarea, .pagina-conta textarea { min-height: 4rem; resize: vertical; }
+.linha-horarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--espaco-12); }
+.acoes-formulario { justify-content: flex-end; }
+.mensagem-sucesso, .mensagem-erro { padding: var(--espaco-8) var(--espaco-12); border-radius: .6rem; margin: 0 0 var(--espaco-12); }
+.mensagem-sucesso { background: var(--verde-claro); color: var(--verde-escuro); }
+.mensagem-erro { background: #fbeef0; color: #90242f; }
+.mensagem-erro ul { margin-block: 0; padding-inline-start: var(--espaco-16); }
+#disponibilidade-resultado { margin: var(--espaco-12) 0 0; }
+
+@media (max-width: 840px) {
+    :root { --margem-pagina: var(--espaco-16); }
+    main { padding-block: var(--espaco-16); }
+    .topo-conteudo { flex-direction: column; align-items: flex-start; gap: var(--espaco-4); padding-block: var(--espaco-4); }
+    .topo nav { justify-content: flex-start; }
+    .topo nav :is(a, button) { font-size: .9rem; }
+    .menu-perfil-opcoes { position: static; }
+}
+
+@media (max-width: 760px) {
+    .hero, .grid-laboratorios { grid-template-columns: 1fr; }
+    .hero-conteudo { padding: var(--espaco-16); }
+    .hero-foto { height: clamp(9rem, 43vw, 13rem); }
+    .card-laboratorio { display: grid; grid-template-columns: minmax(4.5rem, 24%) minmax(0, 1fr); }
+    .foto-laboratorio { aspect-ratio: 1; }
+    .tabela-reservas, .tabela-reservas tbody { display: block; border: 0; background: transparent; }
+    .tabela-reservas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tabela-reservas tbody tr {
+        display: grid;
+        gap: var(--espaco-4);
+        margin-bottom: var(--espaco-8);
+        padding: var(--espaco-8) var(--espaco-12);
+        border: 1px solid var(--borda);
+        border-radius: .75rem;
+        background: #fff;
+    }
+    .tabela-reservas tbody th, .tabela-reservas tbody td { display: block; border: 0; padding: 0; }
+    .tabela-reservas tbody tr + tr > * { border: 0; }
+    .tabela-reservas tbody th { color: var(--verde-escuro); font-size: 1.1rem; }
+    .rotulo-movel { display: inline; margin-right: var(--espaco-8); color: var(--texto-secundario); font-weight: 600; }
+    .acoes-reserva { padding-top: var(--espaco-4); border-top: 1px solid var(--borda); }
+}
+
+@media (max-width: 650px) {
+    .linha-horarios { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 420px) {
+    .hero-acoes .botao,
+    .acoes-formulario .botao { width: 100%; }
+    .acoes-reserva .botao { min-height: 2.5rem; }
+    .filtros-admin > div { flex-basis: 100%; }
+    .tabela-admin td:last-child .botao { min-height: 2.5rem; }
+}

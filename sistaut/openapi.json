@@ -1,0 +1,94 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SistAut",
+    "version": "1.0.0",
+    "description": "Execute o login com os dados de teste, copie o valor de res.token e cole no botão Authorize para consultar o usuário autenticado."
+  },
+  "paths": {
+    "/usuarios/signin": {
+      "post": {
+        "summary": "Fazer login e obter um token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "senha"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "email@gmail.com" },
+                  "senha": { "type": "string", "example": "senha" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confira num_erro. O valor 0 indica que o token está disponível em res.token. O valor 1 indica falha no login.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "loginAceito": {
+                    "value": {
+                      "msg": "Autenticação do Usuário realizado/a com SUCESSO!",
+                      "msg_erro": "",
+                      "num_erro": 0,
+                      "res": { "idusuario": "1", "email": "email@gmail.com", "token": "<token retornado pelo servidor>" }
+                    }
+                  },
+                  "loginRecusado": {
+                    "value": { "msg": "", "msg_erro": "Login ou senha incorretos!", "num_erro": 1 }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Informe o e-mail e a senha.",
+            "content": {
+              "application/json": {
+                "example": { "msg": "", "msg_erro": "Dados incompletos", "num_erro": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios/autenticacao": {
+      "get": {
+        "summary": "Consultar o ID do usuário autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Token aceito.",
+            "content": {
+              "application/json": {
+                "example": { "idusuario": "1" }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido.",
+            "content": {
+              "application/json": {
+                "example": { "erro": "Informe um token Bearer válido." }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Cole apenas o valor de res.token. A página adiciona o prefixo Bearer."
+      }
+    }
+  }
+}

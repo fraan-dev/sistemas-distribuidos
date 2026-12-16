@@ -1,0 +1,464 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API do LabsReserva",
+    "version": "1.0.0",
+    "description": "Obtenha um JWT em POST /api/usuarios/signin e informe o valor de res.token em Authorize para consultar a disponibilidade ou gerenciar reservas."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/usuarios/signin": {
+      "post": {
+        "summary": "Autenticar no SistAut e obter um JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "senha"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "aluno@example.com"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login aceito. O JWT é retornado em res.token.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "msg": "Autenticação realizada com sucesso.",
+                  "msg_erro": "",
+                  "num_erro": 0,
+                  "res": {
+                    "idusuario": "f34385fc-1577-4888-8469-1dc5c5f26af4",
+                    "nome": "Aluno de demonstração",
+                    "email": "aluno@example.com",
+                    "token": "<JWT retornado pelo servidor>"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados de login incompletos ou inválidos."
+          },
+          "401": {
+            "description": "E-mail ou senha incorretos."
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      }
+    },
+    "/api/laboratorios": {
+      "get": {
+        "summary": "Listar os laboratórios",
+        "responses": {
+          "200": {
+            "description": "Laboratórios cadastrados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Laboratorio"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/laboratorios/{laboratorio}/disponibilidade": {
+      "get": {
+        "summary": "Consultar a disponibilidade de um laboratório",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "laboratorio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-15"
+            }
+          },
+          {
+            "name": "hora_inicio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Horario"
+            }
+          },
+          {
+            "name": "hora_fim",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Horario"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disponibilidade consultada. O resultado false indica um horário ocupado.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "laboratorio_id": 1,
+                  "data": "2026-12-15",
+                  "hora_inicio": "13:00",
+                  "hora_fim": "14:00",
+                  "disponivel": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/TokenInvalido"
+          },
+          "404": {
+            "description": "Laboratório não encontrado."
+          },
+          "422": {
+            "description": "Data ou horário inválido."
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      }
+    },
+    "/api/reservas": {
+      "get": {
+        "summary": "Listar as reservas do usuário autenticado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservas do titular do JWT e seus laboratórios.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reserva"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/TokenInvalido"
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar uma reserva",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/DadosReserva"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/ReservaGravada"
+          },
+          "401": {
+            "$ref": "#/components/responses/TokenInvalido"
+          },
+          "422": {
+            "$ref": "#/components/responses/ReservaInvalida"
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      }
+    },
+    "/api/reservas/{reserva}": {
+      "parameters": [
+        {
+          "name": "reserva",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "put": {
+        "summary": "Atualizar uma reserva",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/DadosReserva"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ReservaGravada"
+          },
+          "401": {
+            "$ref": "#/components/responses/TokenInvalido"
+          },
+          "404": {
+            "description": "Reserva não encontrada."
+          },
+          "422": {
+            "$ref": "#/components/responses/ReservaInvalida"
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Excluir uma reserva",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reserva excluída.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "mensagem": "Reserva excluída com sucesso."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/TokenInvalido"
+          },
+          "404": {
+            "description": "Reserva não encontrada."
+          },
+          "502": {
+            "$ref": "#/components/responses/FalhaRespostaSistAut"
+          },
+          "503": {
+            "$ref": "#/components/responses/SistAutIndisponivel"
+          }
+        }
+      }
+    },
+    "/api/usuarios/logout": {
+      "post": {
+        "summary": "Revogar o JWT da sessão",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessão encerrada."
+          },
+          "401": {
+            "description": "Token inválido, expirado ou revogado."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Horario": {
+        "type": "string",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "example": "13:00"
+      },
+      "Laboratorio": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "DadosReserva": {
+        "type": "object",
+        "required": [
+          "laboratorio_id",
+          "responsavel",
+          "data",
+          "hora_inicio",
+          "hora_fim"
+        ],
+        "properties": {
+          "laboratorio_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "responsavel": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Equipe de demonstração"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-15"
+          },
+          "hora_inicio": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "hora_fim": {
+            "$ref": "#/components/schemas/Horario"
+          },
+          "finalidade": {
+            "type": "string",
+            "nullable": true,
+            "example": "Atividade da disciplina de Redes"
+          }
+        }
+      },
+      "Reserva": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DadosReserva"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "laboratorio": {
+                "$ref": "#/components/schemas/Laboratorio"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "requestBodies": {
+      "DadosReserva": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DadosReserva"
+            },
+            "example": {
+              "laboratorio_id": 1,
+              "responsavel": "Equipe de demonstração",
+              "data": "2026-12-15",
+              "hora_inicio": "13:00",
+              "hora_fim": "14:00"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "TokenInvalido": {
+        "description": "Token Bearer ausente, inválido ou expirado."
+      },
+      "FalhaRespostaSistAut": {
+        "description": "Resposta inesperada do serviço de autenticação."
+      },
+      "SistAutIndisponivel": {
+        "description": "Serviço de autenticação indisponível."
+      },
+      "ReservaInvalida": {
+        "description": "Dados inválidos ou intervalo em conflito com uma reserva existente."
+      },
+      "ReservaGravada": {
+        "description": "Reserva gravada.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "mensagem": {
+                  "type": "string"
+                },
+                "reserva": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
